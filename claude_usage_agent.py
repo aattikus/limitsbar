@@ -52,7 +52,9 @@ MONTHS = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", 
 RESET_RE = re.compile(
     r"^(?:(?P<mon>[A-Z][a-z]{2}) (?P<day>\d{1,2}) at )?(?P<h>\d{1,2})(?::(?P<m>\d{2}))?(?P<ampm>am|pm) \((?P<tz>[^)]+)\)$"
 )
-LINE_RE = re.compile(r"^Current (?P<kind>session|week \((?P<scope>[^)]+)\)): (?P<pct>\d+(?:\.\d+)?)% used(?: · resets (?P<reset>.+))?$")
+# Since CLI 2.1.34x /usage puts extra segments between "used" and "resets"
+# ("· 4h 20m of 5h ·", "· day 6 of 7 ·"), so skip any segments before "resets".
+LINE_RE = re.compile(r"^Current (?P<kind>session|week \((?P<scope>[^)]+)\)): (?P<pct>\d+(?:\.\d+)?)% used(?:.*? · resets (?P<reset>.+)|.*)$")
 
 
 class UsageParseError(Exception):
